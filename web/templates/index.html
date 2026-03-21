@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishScope | Cyber-Forensic Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Google Fonts for sleek typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="grid-background"></div>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">&#128373;</span>
+                <h1>PhishScope</h1>
+            </div>
+            <p class="subtitle">Advanced Phishing Detection & Analysis</p>
+        </header>
+
+        <section class="scan-panel">
+            <form id="scan-form">
+                <div class="input-group">
+                    <input type="text" id="url-input" placeholder="Enter suspicious URL..." required autocomplete="off">
+                    <button type="submit" id="scan-btn">Analyze Threat</button>
+                </div>
+                <div class="advanced-toggle" id="advanced-toggle">
+                    <span>+ Optional Email Content</span>
+                </div>
+                <textarea id="email-input" class="hidden" placeholder="Paste email body for keyword & obfuscation analysis..."></textarea>
+            </form>
+        </section>
+
+        <div id="loading" class="hidden">
+            <div class="spinner"></div>
+            <p>Scanning intelligence sources...</p>
+        </div>
+
+        <section id="results-panel" class="hidden">
+            <div class="risk-dashboard">
+                <div class="risk-dial" id="risk-dial">
+                    <svg viewBox="0 0 100 100">
+                        <path class="dial-bg" d="M 10 50 A 40 40 0 1 1 90 50 A 40 40 0 1 1 10 50"></path>
+                        <path class="dial-fill" id="dial-fill" d="M 10 50 A 40 40 0 1 1 90 50 A 40 40 0 1 1 10 50"></path>
+                    </svg>
+                    <div class="risk-val-container">
+                        <span id="risk-score">0</span>
+                        <span id="risk-level">Unknown</span>
+                    </div>
+                </div>
+                <div class="risk-summary">
+                    <h3 id="target-url-display"></h3>
+                    <p id="risk-reasoning"></p>
+                </div>
+            </div>
+
+            <div class="modules-grid">
+                <!-- Threat Intelligence Expanded -->
+                <div class="module-card">
+                    <h4>Threat Intelligence</h4>
+                    <div class="stat-row">
+                        <span>VirusTotal:</span>
+                        <strong id="rep-vt">NO DATA</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>URLVoid:</span>
+                        <strong id="rep-urlvoid">NOT AVAILABLE</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>AbuseIPDB:</span>
+                        <strong id="rep-abuse">NOT AVAILABLE</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>PhishTank/OpenPhish:</span>
+                        <strong id="rep-feeds">NOT LISTED</strong>
+                    </div>
+                    <div class="assessment" id="ti-assessment"></div>
+                </div>
+
+                <!-- SSL Analysis -->
+                <div class="module-card">
+                    <h4>SSL Certificate</h4>
+                    <div class="stat-row">
+                        <span>Issuer:</span>
+                        <strong id="ssl-issuer">N/A</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Age (Days):</span>
+                        <strong id="ssl-age">N/A</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Valid To:</span>
+                        <strong id="ssl-to">N/A</strong>
+                    </div>
+                    <div class="assessment" id="ssl-assessment"></div>
+                </div>
+
+                <!-- Domain & Subdomain -->
+                <div class="module-card">
+                    <h4>Domain Analysis</h4>
+                    <div class="stat-row">
+                        <span>Age (Days):</span>
+                        <strong id="dom-age">Unknown</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Registrar:</span>
+                        <strong id="dom-reg">Unknown</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Subdomain Depth:</span>
+                        <strong id="sub-depth">0</strong>
+                    </div>
+                    <div class="assessment" id="dom-assessment"></div>
+                </div>
+
+                <!-- Email Headers -->
+                <div class="module-card">
+                    <h4>Email Headers</h4>
+                    <div class="stat-row">
+                        <span>From:</span>
+                        <strong id="em-from">N/A</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Reply-To:</span>
+                        <strong id="em-reply">N/A</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Return-Path:</span>
+                        <strong id="em-return">N/A</strong>
+                    </div>
+                </div>
+
+                <!-- Geo IP -->
+                <div class="module-card">
+                    <h4>IP Geolocation</h4>
+                    <div class="stat-row">
+                        <span>IP Address:</span>
+                        <strong id="ip-addr">Unknown</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Region / ISP:</span>
+                        <strong id="ip-region">Unknown</strong>
+                    </div>
+                </div>
+
+                <!-- Redirects & Keywords -->
+                <div class="module-card">
+                    <h4>Routing & Keywords</h4>
+                    <div class="stat-row">
+                        <span>Redirect Hops:</span>
+                        <strong id="red-count">0</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Suspicious Hops:</span>
+                        <strong id="red-susp">0</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Keyword Score:</span>
+                        <strong id="kw-score">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terminal-panel">
+                <div class="terminal-header">Raw Analysis Report Format</div>
+                <pre><code id="cli-report"></code></pre>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

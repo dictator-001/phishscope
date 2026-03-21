@@ -1,0 +1,11 @@
+requests==2.31.0
+flask==3.0.0
+flask-cors==4.0.0
+python-whois==0.9.6
+dnspython==2.4.2
+tldextract==5.1.0
+pydantic==2.5.1
+rich==13.7.0
+python-dotenv==1.0.0
+geoip2==4.7.0           # optional – for offline GeoIP
+beautifulsoup4==4.12.2  # optional – for HTML parsing
